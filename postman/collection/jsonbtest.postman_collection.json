@@ -1,0 +1,180 @@
+{
+  "info": {
+    "name": "JSONB Test API",
+    "description": "Spring Boot JSONB user and calculation APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "userId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"eve\",\n  \"email\": \"eve@example.com\",\n  \"firstName\": \"Eve\",\n  \"lastName\": \"Davis\",\n  \"active\": true,\n  \"extraData\": {\n    \"department\": \"Engineering\",\n    \"bonus\": 6000,\n    \"metrics\": {\n      \"score\": 90\n    }\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "Get User By Id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        },
+        {
+          "name": "List All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "List Active Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?active=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "true",
+                  "description": "Optional. true = active only, false = inactive only. Omit to list all."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"firstName\": \"Alice\",\n  \"lastName\": \"Johnson\",\n  \"active\": true,\n  \"extraData\": {\n    \"bonus\": 5500\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Calculations",
+      "item": [
+        {
+          "name": "1 - Via Entity (full JPA load + Java calc)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/calculations/users/{{userId}}/via-entity"
+          }
+        },
+        {
+          "name": "2 - Via Field Projection (JSONB WHERE + Java calc)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/calculations/users/{{userId}}/via-field-projection?field=bonus&whereField=department&whereValue=Engineering",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "calculations", "users", "{{userId}}", "via-field-projection"],
+              "query": [
+                {
+                  "key": "field",
+                  "value": "bonus",
+                  "description": "Top-level extraData key to read"
+                },
+                {
+                  "key": "whereField",
+                  "value": "department",
+                  "description": "JSONB key used in WHERE filter"
+                },
+                {
+                  "key": "whereValue",
+                  "value": "Engineering",
+                  "description": "Expected value for whereField"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3 - Via DB Function (PostgreSQL JSONB math)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/calculations/users/{{userId}}/via-db-function"
+          }
+        }
+      ]
+    }
+  ]
+}

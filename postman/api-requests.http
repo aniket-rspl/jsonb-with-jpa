@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:8080
+@userId = 1
+
+###############################################################################
+# User APIs
+###############################################################################
+
+### Create user
+# Request body: http/request/create-user.json
+# Response sample: http/response/user-response.json
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+< ./request/create-user.json
+
+###
+
+### Get user by id
+# Response sample: http/response/user-response.json
+GET {{baseUrl}}/api/users/{{userId}}
+Accept: application/json
+
+###
+
+### List all users
+# Response sample: http/response/user-list-response.json
+GET {{baseUrl}}/api/users
+Accept: application/json
+
+###
+
+### List active users only
+# Response sample: http/response/user-list-response.json
+GET {{baseUrl}}/api/users?active=true
+Accept: application/json
+
+###
+
+### Update user (merges extraData)
+# Request body: http/request/update-user.json
+# Response sample: http/response/user-response.json
+PUT {{baseUrl}}/api/users/{{userId}}
+Content-Type: application/json
+
+< ./request/update-user.json
+
+###
+
+### Delete user
+# Response: 204 No Content (no body)
+DELETE {{baseUrl}}/api/users/{{userId}}
+
+###
+
+###############################################################################
+# Calculation APIs (3 JPA + JSONB approaches)
+###############################################################################
+
+### Approach 1: full entity via JPA, calculate in Java
+# Response sample: http/response/calculation-via-entity-response.json
+GET {{baseUrl}}/api/calculations/users/{{userId}}/via-entity
+Accept: application/json
+
+###
+
+### Approach 2: fetch one JSONB field with WHERE filter, calculate in Java
+# Response sample: http/response/calculation-via-field-projection-response.json
+GET {{baseUrl}}/api/calculations/users/{{userId}}/via-field-projection?field=bonus&whereField=department&whereValue=Engineering
+Accept: application/json
+
+###
+
+### Approach 3: PostgreSQL JSONB functions via JPA native query
+# Response sample: http/response/calculation-via-db-function-response.json
+GET {{baseUrl}}/api/calculations/users/{{userId}}/via-db-function
+Accept: application/json
